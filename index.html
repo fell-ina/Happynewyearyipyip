@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selamat Tahun Baru 2027, Syifa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--malam:#1b0f3d;--ungu:#8b5cf6;--lila:#c9b6ff;--biru:#9fdcff;--putih:#f6f3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Quicksand,sans-serif;color:var(--putih);text-align:center;overflow-x:hidden;background:linear-gradient(180deg,#130a2e,var(--malam) 45%,#3b2a7a 80%,#5f86c4) fixed}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1,h2{font-family:Fraunces,serif}
+button{font:700 1rem Quicksand,sans-serif;border:0;border-radius:99px;padding:14px 28px;cursor:pointer;color:var(--malam);background:linear-gradient(100deg,var(--biru),var(--lila));box-shadow:0 0 28px #9fdcff66;transition:transform .2s}
+button:hover{transform:scale(1.06)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.layar{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px 20px}
+.hidden{display:none}
+.amplop{width:210px;height:140px;position:relative;border-radius:12px;background:var(--lila);animation:ayun 2.6s ease-in-out infinite;box-shadow:0 20px 50px #0007}
+.amplop::before{content:"";position:absolute;inset:0;background:var(--biru);clip-path:polygon(0 0,100% 0,50% 62%);border-radius:12px;transition:transform .6s;transform-origin:top}
+.amplop::after{content:"✦";position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:44px;height:44px;line-height:44px;border-radius:50%;background:var(--ungu);color:#fff;font-size:22px}
+.buka .amplop::before{transform:rotateX(180deg)}
+@keyframes ayun{50%{transform:translateY(-12px) rotate(2deg)}}
+#hitung{font:700 min(45vw,220px) Fraunces,serif;color:var(--biru);text-shadow:0 0 50px var(--ungu)}
+.pop{animation:pop .9s ease-out}
+@keyframes pop{from{transform:scale(2);opacity:0}30%{opacity:1}}
+#nama{width:100%;max-width:700px;height:clamp(110px,28vw,200px)}
+h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.15;background:linear-gradient(90deg,var(--biru),#fff,var(--lila),var(--biru));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kilau 5s linear infinite}
+@keyframes kilau{to{background-position:300%}}
+.surat{max-width:520px;min-height:9.5em;line-height:1.8;font-size:1.05rem}
+.tombol{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#harapan{min-height:3.4em;max-width:440px;color:var(--biru);font-weight:700}
+.lampion{position:fixed;bottom:-70px;width:30px;height:40px;border-radius:45% 45% 30% 30%;background:linear-gradient(var(--lila),var(--biru));box-shadow:0 0 24px var(--biru);opacity:.7;animation:terbang linear infinite;pointer-events:none}
+@keyframes terbang{to{transform:translate(40px,-120vh) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.lampion{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<section class="layar" id="awal">
+  <div class="amplop" aria-hidden="true"></div>
+  <h2>Ada kiriman untuk Syifa</h2>
+  <button id="bukaBtn">Buka kirimannya</button>
+</section>
+
+<section class="layar hidden" id="countdown" aria-live="polite"><div id="hitung"></div></section>
+
+<main class="layar hidden" id="utama">
+  <div id="nama" role="img" aria-label="Syifa"></div>
+  <h1>Selamat Tahun Baru 2027!</h1>
+  <p class="surat" id="surat"></p>
+  <div class="tombol">
+    <button id="harapBtn">Ambil satu harapan</button>
+    <button id="apiBtn">Nyalakan kembang api</button>
+  </div>
+  <p id="harapan" aria-live="polite"></p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), x=cv.getContext('2d');
+const warna=['#c9b6ff','#9fdcff','#8b5cf6','#ffffff','#7cc4ff','#e0a8ff'];
+const acak=a=>a[Math.random()*a.length|0];
+const tenang=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,percik=[],huruf=[],aktif=false;
+
+const bintang=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()*1.5+.3,Math.random()*7]);
+
+function ukur(){
+  const d=Math.min(devicePixelRatio,2);
+  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  if(aktif)buatNama();
+}
+function buatNama(){
+  const el=$('nama'),w=el.clientWidth,h=el.clientHeight,o=document.createElement('canvas');
+  o.width=w;o.height=h;
+  const g=o.getContext('2d');
+  g.font=`700 ${Math.min(h*.8,w*.34)}px Fraunces, serif`;
+  g.textAlign='center';g.textBaseline='middle';g.fillText('Syifa',w/2,h/2);
+  const px=g.getImageData(0,0,w,h).data,s=w<500?4:5;
+  huruf=[];
+  for(let j=0;j<h;j+=s)for(let i=0;i<w;i+=s)
+    if(px[(j*w+i)*4+3]>128)huruf.push({tx:i,ty:j,x:Math.random()*W,y:H+Math.random()*200,c:acak(warna),f:Math.random()*7});
+}
+function ledakan(px=W*(.15+Math.random()*.7),py=H*(.1+Math.random()*.4)){
+  const c=acak(warna),c2=acak(warna);
+  for(let i=0;i<70;i++){
+    const a=i/70*6.283,v=Math.random()*4+1.5;
+    percik.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,u:1,c:i%2?c:c2});
+  }
+}
+function titik(px,py,r,c,alpha){x.globalAlpha=alpha;x.fillStyle=c;x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}
+function gambar(t){
+  x.clearRect(0,0,W,H);
+  for(const [a,b,r,f] of bintang)titik(a*W,b*H,r,'#fff',.35+.35*Math.sin(t/600+f));
+  if(huruf.length){
+    const k=$('nama').getBoundingClientRect();
+    for(const p of huruf){
+      p.x+=(k.left+p.tx-p.x)*(tenang?1:.06);
+      p.y+=(k.top+p.ty-p.y)*(tenang?1:.06);
+      titik(p.x,p.y,2.1,p.c,.75+.25*Math.sin(t/250+p.f));
+    }
+  }
+  percik=percik.filter(p=>p.u>0);
+  for(const p of percik){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.98;p.vy*=.98;p.u-=.013;
+    titik(p.x,p.y,2.4,p.c,Math.max(p.u,0));
+    titik(p.x-p.vx*3,p.y-p.vy*3,1.4,p.c,Math.max(p.u*.5,0));
+  }
+  x.globalAlpha=1;
+  requestAnimationFrame(gambar);
+}
+
+function ketik(teks,i=0){
+  $('surat').textContent=teks.slice(0,i);
+  if(i<teks.length)setTimeout(ketik,30,teks,i+1);
+}
+function mulai(){
+  $('countdown').classList.add('hidden');
+  $('utama').classList.remove('hidden');
+  aktif=true;
+  document.fonts.load('700 80px Fraunces').finally(buatNama);
+  for(let i=0;i<5;i++)setTimeout(ledakan,i*300);
+  if(!tenang)setInterval(()=>{if(!document.hidden)ledakan()},1600);
+  ketik('Hai Syifa! Semoga 2027 jadi tahun yang ramah buat kamu. Sehat terus, urusanmu dilancarkan, yang kamu kejar pelan-pelan tercapai, dan banyak hal kecil yang bikin kamu senyum. Tetap jadi kamu yang seru, ya!');
+}
+$('bukaBtn').onclick=e=>{
+  e.target.disabled=true;
+  $('awal').classList.add('buka');
+  setTimeout(()=>{
+    $('awal').classList.add('hidden');
+    $('countdown').classList.remove('hidden');
+    let n=3;
+    (function hitung(){
+      if(!n)return mulai();
+      const el=$('hitung');el.textContent=n--;
+      el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+      ledakan();setTimeout(hitung,950);
+    })();
+  },800);
+};
+
+const doa=['Semoga tugas-tugasmu cepat beres dan hasilnya memuaskan.','Semoga tidurmu nyenyak dan paginya semangat.','Semoga jajan favoritmu selalu masih tersedia.','Semoga kamu dapat kabar baik yang tidak disangka-sangka.','Semoga selalu dikelilingi orang-orang yang tulus.','Semoga satu impian besarmu mulai terbuka jalannya tahun ini.'];
+let ke=0;
+$('harapBtn').onclick=()=>{
+  const el=$('harapan');el.textContent=doa[ke++%doa.length];
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  ledakan();
+};
+$('apiBtn').onclick=()=>{for(let i=0;i<6;i++)setTimeout(ledakan,i*150)};
+addEventListener('pointerdown',e=>{if(aktif&&!e.target.closest('button'))ledakan(e.clientX,e.clientY)});
+
+for(let i=0;i<9;i++){
+  const l=document.createElement('div');l.className='lampion';
+  l.style.cssText=`left:${i*11+Math.random()*6}%;animation-duration:${14+Math.random()*12}s;animation-delay:-${Math.random()*20}s;scale:${.5+Math.random()*.6}`;
+  document.body.appendChild(l);
+}
+addEventListener('resize',()=>{if(innerWidth!==W)ukur();else{H=innerHeight;cv.height=H*Math.min(devicePixelRatio,2);x.setTransform(cv.width/W,0,0,cv.width/W,0,0)}});
+ukur();requestAnimationFrame(gambar);
+</script>
+</body>
+</html>
